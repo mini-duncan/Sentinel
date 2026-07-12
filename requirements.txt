@@ -1,0 +1,15 @@
+antpack>=0.3.8
+# Numbering + CDR/framework labelling (pure Python, no HMMER). VH/VL/VHH.
+# The sequence-only scoring pipeline uses only antpack + the standard library.
+
+# Structure layer (TAP patch metrics from a supplied PDB/mmCIF Fv model):
+biopython>=1.83     # PDB/mmCIF parsing + Shrake-Rupley SASA (installed with antpack)
+freesasa>=2.2       # optional independent SASA engine / cross-check
+
+# Export (CSV is stdlib-only; PDF needs reportlab):
+reportlab>=4.0      # one-page PDF report export (CLI --pdf, API /api/export/pdf)
+
+# Optional / future (structure prediction, LM predictors):
+#   ImmuneBuilder    # ABodyBuilder2 Fv structure prediction (needs torch/GPU)
+#   igfold           # alternative structure predictor
+#   antiberty        # antibody language-model embeddings

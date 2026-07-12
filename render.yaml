@@ -1,0 +1,12 @@
+# One-click deploy to Render (https://render.com) — free tier works.
+# In Render: New + → Blueprint → connect this repo. It reads this file.
+services:
+  - type: web
+    name: sentinel-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: PORT
+        value: 8000

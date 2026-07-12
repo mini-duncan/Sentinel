@@ -1,0 +1,4 @@
+# Backend for the designer webapp (optional — the SPA runs statically without it).
+fastapi>=0.110
+uvicorn[standard]>=0.29
+# plus the core pipeline deps from ../requirements.txt (antpack, biopython, freesasa)

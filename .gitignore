@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.eggs/
+
+# Generated outputs
+*_report.json
+*_report.html
+batch_report.json
+examples/batch_report.json
+examples/structure_demo.*
+examples/synthetic_fv.pdb
+demo_vhh_report.json
+
+# Note: webapp/index.html and webapp/library.json ARE committed — they are the
+# deployable static site (e.g. GitHub Pages). Regenerate with:
+#   python -m webapp.build_library
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Secrets — never commit private keys or credentials.
+# NOTE: patterns are anchored with a leading "/" and use [ ] for the trailing
+# space in the stray key's name. Do NOT add a bare "Sentinel" here — on macOS's
+# case-insensitive filesystem it would match the sentinel/ source package and
+# silently drop the whole codebase from commits.
+/Sentinal[ ]
+/Sentinal[ ].pub
+/Sentinel[ ]
+/Sentinel[ ].pub
+*.pem
+*.key
+id_ed25519*
+id_rsa*
+id_ecdsa*
+*_ed25519
+*_rsa
+.env
+.env.*
+
+# Large downloaded reference data (regenerate the panel via sentinel.reference import)
+therasabdab.csv
+TheraSAbDab*.csv
+
+# One-time migration helpers — not part of the project, never commit
+migrate-to-sentinel.sh
+TRANSITION.md

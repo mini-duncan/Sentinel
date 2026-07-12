@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Sentinel — Designer</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#0e151d; --panel:#151f2b; --panel2:#1b2836; --ink:#e7edf3; --muted:#8aa0b4;
+    --line:#26374a; --green:#3fb57a; --amber:#e0a13c; --red:#e05b5b; --na:#5b6b7a; --accent:#5aa9e6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px}
+  header{padding:14px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  header h1{font-size:16px;margin:0;font-weight:600}
+  header .src{color:var(--muted);font-size:12px;margin-left:auto}
+  nav{display:flex;gap:6px;padding:10px 24px 0}
+  nav button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:8px 15px;
+    border-radius:8px 8px 0 0;cursor:pointer;font-weight:600;font-size:13px}
+  nav button.active{background:var(--panel);color:var(--ink);border-bottom-color:var(--panel)}
+  main{padding:18px 24px;max-width:1240px}
+  .layout{display:grid;grid-template-columns:230px 1fr;gap:20px}
+  @media(max-width:820px){.layout{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  h2{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 12px;font-weight:600}
+  /* filters */
+  .filt label{display:block;font-size:12px;color:var(--muted);margin:12px 0 4px}
+  .filt input[type=range]{width:100%}
+  .filt .row{display:flex;justify-content:space-between;font-size:12px}
+  .chkline{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink);margin:5px 0;cursor:pointer}
+  .reset{margin-top:14px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);
+    border-radius:7px;padding:6px 10px;cursor:pointer;font-size:12px;width:100%}
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:14px;cursor:pointer;
+    transition:border-color .12s, transform .12s}
+  .card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .card .nm{font-weight:600;font-size:14px;margin-bottom:2px}
+  .card .sub{color:var(--muted);font-size:11px;margin-bottom:10px}
+  .card .sc{font-size:30px;font-weight:700}
+  .card .sc small{font-size:13px;color:var(--muted)}
+  .flags{display:flex;gap:5px;margin-top:9px}
+  .pill{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600}
+  .pg{background:rgba(63,181,122,.16);color:var(--green)} .pa{background:rgba(224,161,60,.16);color:var(--amber)}
+  .pr{background:rgba(224,91,91,.16);color:var(--red)} .pn{background:rgba(91,107,122,.16);color:var(--muted)}
+  .band{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;margin-top:8px}
+  .bandg{background:rgba(63,181,122,.16);color:var(--green)} .banda{background:rgba(224,161,60,.16);color:var(--amber)}
+  .bandr{background:rgba(224,91,91,.16);color:var(--red)}
+  /* combine */
+  .combtop{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .parts{max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
+  .heatwrap{overflow:auto}
+  table.heat{border-collapse:collapse;font-size:11px}
+  table.heat th{color:var(--muted);font-weight:600;padding:4px 6px;position:sticky;text-align:center}
+  table.heat th.rowh{text-align:right;position:sticky;left:0;background:var(--panel)}
+  .cell{width:46px;height:34px;text-align:center;border-radius:5px;cursor:pointer;color:#08131c;font-weight:700;
+    border:2px solid transparent}
+  .cell.native{border-color:var(--ink)}
+  .cell:hover{outline:2px solid var(--accent)}
+  .lead{margin-top:16px}
+  .lead .lrow{display:flex;align-items:center;gap:10px;padding:7px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+  .lead .lrow:hover{background:var(--panel2)}
+  .lead .rank{color:var(--muted);width:26px}
+  .lead .lname{flex:1}
+  .lead .lscore{font-weight:700;font-variant-numeric:tabular-nums}
+  .tag{background:rgba(90,169,230,.16);color:var(--accent);border-radius:5px;padding:1px 6px;font-size:10px;margin-left:6px}
+  /* report */
+  .rwrap{display:grid;grid-template-columns:1.05fr 1fr;gap:16px}
+  @media(max-width:900px){.rwrap{grid-template-columns:1fr}}
+  .axis{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .axis:last-child{border-bottom:none}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .g{background:var(--green)}.a{background:var(--amber)}.r{background:var(--red)}.n{background:var(--na)}
+  .axis .lab{flex:1;font-size:13px}.axis .val{font-size:12px;color:var(--muted);min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+  table.liab{width:100%;border-collapse:collapse;font-size:12px}
+  table.liab th,table.liab td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line)}
+  table.liab th{color:var(--muted);font-size:10px;text-transform:uppercase}
+  .sev-high{color:var(--red);font-weight:600}.sev-medium{color:var(--amber)}.sev-low{color:var(--muted)}
+  .cdrtag{background:rgba(90,169,230,.16);color:var(--accent);border-radius:5px;padding:1px 6px;font-size:10px}
+  .summary{font-size:13.5px;line-height:1.5;background:var(--panel2);border-left:3px solid var(--accent);padding:12px 14px;border-radius:8px}
+  .score{font-size:46px;font-weight:700;line-height:1}
+  .back{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:6px 12px;cursor:pointer;font-size:12px}
+  .custom{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+  .custom textarea{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px;font-family:ui-monospace,monospace;font-size:11px;width:260px;height:52px}
+  .custom button{background:var(--accent);color:#08131c;border:none;border-radius:7px;padding:9px 15px;font-weight:600;cursor:pointer}
+  .muted{color:var(--muted);font-size:12px}
+  /* mutation designer */
+  .fix{border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:9px;background:var(--panel2)}
+  .fixhead{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+  .verd{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:20px}
+  .vr{background:rgba(63,181,122,.18);color:var(--green)} .vc{background:rgba(224,161,60,.18);color:var(--amber)}
+  .vm{background:rgba(91,107,122,.2);color:var(--muted)}
+  .mut{font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:600}
+  .delta{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600;font-size:12.5px}
+  .fixmeta{color:var(--muted);font-size:11.5px;margin-top:6px}
+  .fixmeta .ok{color:var(--green)} .fixmeta .warn{color:var(--amber)}
+  .fixwhy{font-size:12.5px;margin-top:5px}
+  /* redesign */
+  .rdhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .rdscore{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:700}
+  .rdb{color:var(--muted)} .rdarrow{color:var(--muted);font-size:18px}
+  .mchip{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:600;background:rgba(63,181,122,.16);
+    color:var(--green);border-radius:6px;padding:3px 8px}
+  .seqbox{margin-top:9px;font-size:11px;display:flex;gap:8px;align-items:baseline}
+  .seqlab{color:var(--muted);font-weight:600;min-width:22px}
+  .seq{font-family:ui-monospace,Menlo,monospace;word-break:break-all;line-height:1.5;color:var(--muted)}
+  .mutres{background:var(--green);color:#08131c;font-weight:700;border-radius:3px;padding:0 1px}
+  .viewrd{margin-top:10px;background:var(--accent);color:#08131c;border:none;border-radius:7px;
+    padding:8px 14px;font-weight:600;cursor:pointer}
+  .rdbanner{background:rgba(90,169,230,.14);border:1px solid var(--accent);border-radius:9px;
+    padding:10px 13px;margin-bottom:12px;font-size:13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  /* export */
+  .exprow{display:flex;gap:8px;margin-top:12px}
+  .expbtn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:7px;
+    padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+  .expbtn:hover{border-color:var(--accent);color:var(--accent)}
+  /* deep mutational scan heatmap */
+  details.dms{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:16px}
+  details.dms>summary{cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+  .dmslegend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin:10px 0}
+  .dmslegend .sw{width:14px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+  .dmswrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:8px}
+  table.dmst{border-collapse:collapse;font-size:10px}
+  table.dmst th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:600;
+    width:18px;height:20px;text-align:center;z-index:1}
+  table.dmst th.pos,table.dmst td.pos{position:sticky;left:0;background:var(--panel);text-align:right;
+    white-space:nowrap;padding:0 8px;font-size:10.5px;color:var(--muted);z-index:2;min-width:78px}
+  table.dmst th.pos{z-index:3}
+  table.dmst td{width:18px;height:18px;text-align:center;border:1px solid rgba(38,55,74,.5)}
+  table.dmst td.wt{background:var(--panel2);color:var(--ink);font-weight:700;outline:1.5px solid var(--accent);outline-offset:-2px}
+  table.dmst td.best,table.dmst th.best{position:sticky;right:0;background:var(--panel);color:var(--green);
+    white-space:nowrap;padding:0 8px;font-size:10px;font-weight:600;min-width:74px;text-align:left}
+  tr.grp td{background:var(--panel2);color:var(--accent);font-weight:600;font-size:10px;
+    text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;position:sticky;left:0}
+  /* validation matrix */
+  table.valt{border-collapse:collapse;font-size:11px}
+  table.valt th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:600;padding:5px 7px;text-align:center}
+  table.valt td{width:58px;height:30px;text-align:center;border:1px solid rgba(38,55,74,.5);font-variant-numeric:tabular-nums}
+  table.valt td.pos,table.valt th.pos{position:sticky;left:0;background:var(--panel);text-align:right;
+    white-space:nowrap;padding:0 10px;color:var(--muted);min-width:150px;font-size:11px}
+  table.valt td.exp{outline:2px solid var(--accent);outline-offset:-2px}
+  ol.abt{margin:6px 0;padding-left:20px} ol.abt li{font-size:13px;line-height:1.8}
+  ol.abt code,ul.abt code,.about code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;
+    padding:1px 5px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
+  /* connect backend */
+  .connbtn{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:20px;
+    padding:5px 13px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .connbtn:hover{border-color:var(--accent);color:var(--accent)}
+  .connbtn.on{border-color:var(--green);color:var(--green);background:rgba(63,181,122,.12)}
+  /* about */
+  .about{max-width:760px}
+  .about p{font-size:14px;line-height:1.6;color:var(--ink);margin:8px 0}
+  .about h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .about a{color:var(--accent)}
+  ul.abt{margin:6px 0;padding-left:18px} ul.abt li{font-size:13.5px;line-height:1.7;margin:2px 0}
+  .caveat{margin-top:16px;background:rgba(224,161,60,.12);border-left:3px solid var(--amber);
+    border-radius:8px;padding:11px 14px;font-size:12.5px;line-height:1.5}
+  /* mobile */
+  @media(max-width:640px){
+    header{padding:12px 16px;gap:10px} header h1{font-size:15px}
+    header .src{order:3;flex-basis:100%;margin-left:0}
+    nav{padding:8px 12px 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    nav button{padding:7px 11px;font-size:12px;white-space:nowrap}
+    main{padding:14px 14px}
+    .rwrap{grid-template-columns:1fr} .combtop{grid-template-columns:1fr}
+    .score{font-size:38px} .rdscore{font-size:20px}
+    .custom textarea{width:100%}
+  }
+  /* print / save-as-PDF: show only the report panels cleanly */
+  @media print{
+    nav,.filt,.custom,.back,.noprint,.viewrd,.expbtn,.connbtn,#src{display:none!important}
+    body{background:#fff;color:#111}
+    .panel{border:1px solid #ccc;break-inside:avoid;background:#fff}
+    .rwrap{grid-template-columns:1fr 1fr}
+    header{border-color:#ccc}
+    .summary{background:#f4f6f8}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧬 Sentinel <span style="color:var(--muted);font-weight:400">· Designer</span></h1>
+  <span class="src" id="src"></span>
+  <button class="connbtn" id="connectbtn" onclick="connectBackend()">Connect backend</button>
+</header>
+<nav id="nav">
+  <button data-v="about">About</button>
+  <button data-v="library" class="active">Library</button>
+  <button data-v="combine">Combination explorer</button>
+  <button data-v="validation">Validation</button>
+  <button data-v="report">Report</button>
+</nav>
+<main id="main"></main>
+
+<script>
+const LIBRARY = /*__LIBRARY_JSON__*/null;
+// Backend URL resolves from ?api=... , then localStorage, else empty (static only).
+let API_BASE = (new URLSearchParams(location.search).get("api")
+                || localStorage.getItem("sentinel_api") || "").replace(/\/+$/,"");
+
+async function setApi(url){
+  url=(url||"").trim().replace(/\/+$/,"");
+  if(url){ localStorage.setItem("sentinel_api",url); API_BASE=url; }
+  else { localStorage.removeItem("sentinel_api"); API_BASE=""; }
+  await DataSource.init(); setView(currentView);
+}
+function connectBackend(){
+  const u=prompt("Backend API URL (deploy via DEPLOY.md), e.g. https://sentinel-api.onrender.com\\nLeave blank to disconnect:", API_BASE||"https://");
+  if(u!==null) setApi(u);
+}
+
+// ---------- data layer (static embedded now, API-ready) ----------
+const DataSource = {
+  hasApi: false,
+  async init(){
+    this.hasApi=false;
+    if(API_BASE){ try{ const r=await fetch(API_BASE+"/api/health"); this.hasApi=r.ok; }catch(e){} }
+    document.getElementById("src").textContent =
+      (this.hasApi? "live backend ✓ score any sequence" : "static library · connect a backend to score your own")+
+      " · "+ (LIB().pairings.length)+" pairings · "+LIB().reference_n+" refs";
+    const cb=document.getElementById("connectbtn");
+    if(cb){ cb.textContent=this.hasApi?"Backend connected":"Connect backend";
+      cb.classList.toggle("on",this.hasApi); }
+  },
+  async report(key){ return LIB().reports[key]; },
+  async analyze(vh, vl){
+    if(this.hasApi){ const r=await fetch(API_BASE+"/api/analyze",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({vh,vl,name:"custom"})}); return r.json(); }
+    return {error:"Scoring your own sequence needs a backend. Click ‘Connect backend’ (top-right) — see DEPLOY.md for a 5-minute deploy. Static mode browses the precomputed library only."};
+  },
+  async suggest(vh, vl){
+    if(this.hasApi){ const r=await fetch(API_BASE+"/api/suggest",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({vh,vl,name:"custom"})}); return r.json(); }
+    return null;
+  },
+  async redesign(vh, vl, strategy){
+    if(this.hasApi){ const r=await fetch(API_BASE+"/api/redesign",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({vh,vl,strategy:strategy||"safe"})}); return r.json(); }
+    return null;
+  },
+  async scan(vh, vl){
+    if(this.hasApi){ const r=await fetch(API_BASE+"/api/scan",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({vh,vl,name:"custom"})}); return r.json(); }
+    return null;
+  }
+};
+function LIB(){ return LIBRARY; }
+function nativeKey(name){ return `VH:${name}|VL:${name}`; }
+
+// ---------- design filters (shared across Library + Combine) ----------
+const filters = { scoreMin:0, maxHigh:99, greenOn:new Set() };
+function passes(rep, pairMeta){
+  if(pairMeta.score < filters.scoreMin) return false;
+  if(pairMeta.high_liabilities > filters.maxHigh) return false;
+  for(const k of filters.greenOn){
+    const a = rep.axes.find(x=>x.key===k);
+    if(a && a.flag!=="green" && a.flag!=="na") return false;
+  }
+  return true;
+}
+function filterPanel(onChange){
+  const attrs = LIB().attributes;
+  const el = document.createElement("div"); el.className="panel filt";
+  el.innerHTML = `<h2>Design filters</h2>
+    <label>Min developability score: <span id="fSc">${filters.scoreMin}</span></label>
+    <input type="range" id="rSc" min="0" max="100" value="${filters.scoreMin}">
+    <label>Max high-severity liabilities: <span id="fHi">${filters.maxHigh>=99?'any':filters.maxHigh}</span></label>
+    <input type="range" id="rHi" min="0" max="8" value="${filters.maxHigh>=99?8:filters.maxHigh}">
+    <label style="margin-top:12px">Require green on…</label>
+    <div id="greens"></div>
+    <button class="reset" id="reset">Reset filters</button>`;
+  const gd=el.querySelector("#greens");
+  attrs.forEach(a=>{
+    const id="g_"+a.key;
+    const row=document.createElement("label"); row.className="chkline";
+    row.innerHTML=`<input type="checkbox" id="${id}" ${filters.greenOn.has(a.key)?"checked":""}> ${a.label}`;
+    row.querySelector("input").onchange=e=>{ e.target.checked?filters.greenOn.add(a.key):filters.greenOn.delete(a.key); onChange(); };
+    gd.appendChild(row);
+  });
+  el.querySelector("#rSc").oninput=e=>{ filters.scoreMin=+e.target.value; el.querySelector("#fSc").textContent=filters.scoreMin; onChange(); };
+  el.querySelector("#rHi").oninput=e=>{ const v=+e.target.value; filters.maxHigh=(v>=8?99:v); el.querySelector("#fHi").textContent=(v>=8?'any':v); onChange(); };
+  el.querySelector("#reset").onclick=()=>{ filters.scoreMin=0; filters.maxHigh=99; filters.greenOn.clear(); onChange(); };
+  return el;
+}
+
+// ---------- shared helpers ----------
+function bandInfo(s){ return s>=80?{c:"bandg",t:"Clean"}:s>=60?{c:"banda",t:"Moderate"}:{c:"bandr",t:"Elevated"}; }
+function scoreColor(s){ // red->amber->green
+  const t=Math.max(0,Math.min(100,s))/100;
+  const stops=[[224,91,91],[224,161,60],[63,181,122]];
+  const seg=t<0.5?[stops[0],stops[1],t/0.5]:[stops[1],stops[2],(t-0.5)/0.5];
+  const [a,b,f]=seg; const c=a.map((v,i)=>Math.round(v+(b[i]-v)*f));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+const flagClass=f=>({green:"g",amber:"a",red:"r"}[f]||"n");
+
+function fixesHtml(fx){
+  if(!fx){ return `<div class="panel" style="margin-top:16px"><h2>Mutation designer</h2>
+    <div class="muted">Suggestions are precomputed for the native clinical molecules. For chimeric pairings or
+    pasted sequences, <b>Connect backend</b> (top-right) to generate fixes live.</div></div>`; }
+  const s=fx.suggestions||[];
+  if(!s.length){ return `<div class="panel" style="margin-top:16px"><h2>Mutation designer</h2>
+    <div class="muted">No high/medium-severity liabilities with a known fix rule. Nothing to suggest.</div></div>`; }
+  const vc={recommended:"vr",caution:"vc",marginal:"vm"};
+  const rows=s.map(x=>`<div class="fix">
+     <div class="fixhead"><span class="verd ${vc[x.verdict]}">${x.verdict}</span>
+       <span class="mut">${x.mutation}</span>
+       <span class="delta" style="color:${x.delta_score>=0?'var(--green)':'var(--red)'}">Δscore ${x.delta_score>=0?'+':''}${x.delta_score}</span></div>
+     <div class="fixmeta">
+       ${x.clears_target?'<span class="ok">clears liability</span>':'<span class="warn">partial</span>'} ·
+       binding-risk <b>${x.binding_risk}</b> (${x.region}) ·
+       BLOSUM ${x.conservative>=0?'+':''}${x.conservative} ·
+       guardrail: high-liab ${x.new_high_liabilities>=0?'+':''}${x.new_high_liabilities}, red-flags ${x.new_red_flags>=0?'+':''}${x.new_red_flags}</div>
+     <div class="fixwhy">${x.rationale}</div></div>`).join("");
+  return `<div class="panel" style="margin-top:16px"><h2>Mutation designer
+     <span class="muted" style="text-transform:none">· ${s.length} candidate fixes · each applied &amp; re-scored</span></h2>
+     ${rows}
+     <div class="muted" style="margin-top:10px">Heuristic triage of which liabilities are safe to engineer — validate affinity experimentally.
+     CDR3 edits are flagged as binding-risk "high".</div></div>`;
+}
+
+// ---------- views ----------
+let currentView="library", lastReportView="library", radarChart=null, suppressHash=false;
+
+function setView(v){
+  currentView=v;
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.v===v));
+  const main=document.getElementById("main");
+  if(radarChart){ radarChart.destroy(); radarChart=null; }
+  if(v!=="report" && !suppressHash) history.replaceState(null,"","#"+v);
+  if(v==="about") renderAbout(main);
+  else if(v==="library") renderLibrary(main);
+  else if(v==="combine") renderCombine(main);
+  else if(v==="validation") renderValidation(main);
+  else renderReportView(main);
+}
+
+function renderValidation(main){
+  const val=LIB().validation;
+  if(!val){
+    main.innerHTML=`<div class="about"><div class="panel">
+      <h1 style="font-size:20px;margin:0 0 6px">Validation</h1>
+      <div class="muted" style="margin-bottom:12px">How well do Sentinel's free, sequence-only axes track real wet-lab assays?</div>
+      <p>No validation run is embedded yet. Sentinel ships with a script that correlates every axis against an
+      experimental panel — the standard reference is <b>Jain et al. 2017 (PNAS)</b>, 137 clinical-stage antibodies
+      measured across 12 biophysical assays. Once you run it, this page shows the correlation matrix.</p>
+      <h2 style="margin-top:14px">To generate it</h2>
+      <ol class="abt">
+        <li>Get a CSV with columns for the heavy sequence, light sequence, and one or more assay values
+          (e.g. HIC retention, AC-SINS, CIC, PSR). See <code>VALIDATION.md</code> for the Jain 2017 source.</li>
+        <li>Run: <code>python -m sentinel.validation jain2017.csv --vh-col Heavy --vl-col Light --assays HIC AC-SINS CIC PSR</code></li>
+        <li>Rebuild the site: <code>python -m webapp.build_library</code> — this page then renders the results.</li>
+      </ol>
+      <div class="caveat">Until then, Sentinel's scores are literature-grounded heuristics scored relative to a
+      reference set — plausible, but not yet validated against measured outcomes. This page is where that proof goes.</div>
+    </div></div>`;
+    return;
+  }
+  const rho=v=>v===null?"":v;
+  const rcol=v=>{ if(v===null) return "var(--panel2)"; const m=Math.max(-1,Math.min(1,v));
+    return m>0?`rgba(63,181,122,${0.15+0.7*m})`:`rgba(224,91,91,${0.15+0.7*(-m)})`; };
+  const isExpected=(k,a)=>{ const kw=(val.expected&&val.expected[k])||[]; return kw.some(w=>a.toLowerCase().includes(w.toLowerCase())); };
+  let head=`<tr><th class="pos">axis \\ assay</th>`+val.assays.map(a=>`<th title="${a}">${a}</th>`).join("")+`</tr>`;
+  let rows=val.axes.map(ax=>`<tr><td class="pos">${ax.label}</td>`+
+    val.assays.map(a=>{ const v=val.matrix[ax.key][a];
+      return `<td style="background:${rcol(v)}" class="${isExpected(ax.key,a)?'exp':''}" title="${ax.label} vs ${a}: ρ=${rho(v)}">${v===null?'·':(v>0?'+':'')+v}</td>`;
+    }).join("")+`</tr>`).join("");
+  const best=Object.entries(val.best_per_assay||{}).map(([a,b])=>
+    `<li><b>${a}</b> best tracked by <b>${(val.axes.find(x=>x.key===b.axis)||{}).label||b.axis}</b> · ρ=${b.spearman>0?'+':''}${b.spearman}</li>`).join("");
+  main.innerHTML=`<div class="panel">
+    <h1 style="font-size:20px;margin:0 0 4px">Validation vs experiment</h1>
+    <div class="muted" style="margin-bottom:12px">Spearman rank correlation of each Sentinel axis against measured assays ·
+      source: ${val.source} · n = ${val.n} antibodies · outlined = physically-expected pair</div>
+    <div class="dmswrap" style="max-height:none"><table class="valt">${head}${rows}</table></div>
+    <div class="dmslegend" style="margin-top:10px">
+      <span class="sw" style="background:rgba(224,91,91,.7)"></span>negative
+      <span class="sw" style="background:var(--panel2)"></span>~0
+      <span class="sw" style="background:rgba(63,181,122,.7)"></span>positive</div>
+    ${best?`<h2 style="margin-top:16px">Best predictor per assay</h2><ul class="abt">${best}</ul>`:''}
+    <div class="caveat">Rank correlation (monotonic), because the heuristics are ordinal proxies, not calibrated to assay units.
+      A strong correlation on the physically-expected pair (e.g. CDR hydrophobicity ↔ HIC) is the evidence that the free
+      sequence signal captures the real biophysics.</div></div>`;
+}
+
+function renderAbout(main){
+  main.innerHTML=`<div class="about">
+    <div class="panel">
+      <h1 style="font-size:22px;margin:0 0 6px">🧬 Sentinel</h1>
+      <div class="muted" style="font-size:14px;margin-bottom:14px">A pre-flight developability check for antibodies — paste an Fv, get a scored risk report before committing lab resources.</div>
+      <p>Antibody discovery produces far more candidates than any team can advance, and many fail late for
+      <b>developability</b> reasons — they aggregate, are too viscous, bind off-target, or express poorly.
+      Sentinel triages those liabilities <b>from sequence</b>, scoring each candidate against the distribution
+      of clinical-stage therapeutic antibodies.</p>
+      <h2 style="margin-top:16px">What it does</h2>
+      <ul class="abt">
+        <li><b>Numbering &amp; CDR ID</b> — IMGT numbering (AntPack), CDRs and frameworks located per residue.</li>
+        <li><b>Liability scans</b> — deamidation, isomerization, N-glycosylation, unpaired cysteines, oxidation, fragmentation — CDR-weighted, with exact sites.</li>
+        <li><b>Biophysical axes</b> — CDR hydrophobicity/aromaticity, charge, pI, VH/VL charge asymmetry (viscosity proxy), CDR lengths.</li>
+        <li><b>TAP structure metrics</b> — PSH/PPC/PNC/SFvCSP from a supplied 3D model.</li>
+        <li><b>Reference-relative scoring</b> — green/amber/red vs the clinical set, plus a composite 0–100 score.</li>
+        <li><b>Mutation designer &amp; redesign</b> — point mutations that relieve a liability, each re-scored, with CDR3 preserved.</li>
+      </ul>
+      <h2 style="margin-top:16px">Try it</h2>
+      <p>Open the <a href="#library" onclick="setView('library')">Library</a> to browse clinical antibodies, or the
+      <a href="#combine" onclick="setView('combine')">Combination explorer</a> to mix VH×VL pairings. To score
+      <i>your own</i> sequence, <b>connect a backend</b> (top-right) — see <code>DEPLOY.md</code> for a 5-minute deploy.</p>
+      <div class="caveat">Sequence-only heuristics scored relative to a reference antibody set — a triage aid, <b>not</b> a substitute for wet-lab confirmation. The seed reference set is small; expand it from TheraSAbDab for production use.</div>
+    </div></div>`;
+}
+
+function renderLibrary(main){
+  main.innerHTML="";
+  const layout=document.createElement("div"); layout.className="layout";
+  const draw=()=>{
+    const cards=right.querySelector("#cards"); cards.innerHTML="";
+    let shown=0;
+    LIB().vh_parts.map(p=>p.parent).forEach(name=>{
+      const key=nativeKey(name); const rep=LIB().reports[key];
+      const meta=LIB().pairings.find(x=>x.key===key);
+      if(!passes(rep,meta)) return;
+      shown++;
+      const b=bandInfo(meta.score); const f=meta.flags;
+      const c=document.createElement("div"); c.className="card";
+      c.innerHTML=`<div class="nm">${name}</div>
+        <div class="sub">VH·VL native pair · H3 ${rep.chains[0].cdrs.cdr3}</div>
+        <div class="sc">${meta.score}<small>/100</small></div>
+        <div class="band ${b.c}">${b.t}</div>
+        <div class="flags">
+          <span class="pill pg">${f.green}●</span><span class="pill pa">${f.amber}●</span>
+          <span class="pill pr">${f.red}●</span>
+          <span class="pill pn">${meta.high_liabilities} high-liab</span></div>`;
+      c.onclick=()=>openReport(key,"library");
+      cards.appendChild(c);
+    });
+    right.querySelector("#count").textContent=`${shown} / ${LIB().vh_parts.length} molecules`;
+  };
+  const left=filterPanel(draw);
+  const right=document.createElement("div"); right.className="panel";
+  right.innerHTML=`<h2>Clinical antibody library <span id="count" class="muted" style="text-transform:none"></span></h2>
+    <div class="muted" style="margin-bottom:12px">${LIB().reference_provenance.split(".")[0]}. Click a molecule for its full report.</div>
+    <div class="grid" id="cards"></div>`;
+  layout.appendChild(left); layout.appendChild(right); main.appendChild(layout); draw();
+}
+
+function renderCombine(main){
+  main.innerHTML="";
+  const layout=document.createElement("div"); layout.className="layout";
+  const selVH=new Set(LIB().vh_parts.map(p=>p.id));
+  const selVL=new Set(LIB().vl_parts.map(p=>p.id));
+
+  const right=document.createElement("div"); right.className="panel";
+  right.innerHTML=`<h2>Combination explorer — mix VH × VL</h2>
+    <div class="combtop">
+      <div><div class="muted" style="margin-bottom:6px">VH parts</div><div class="parts" id="pvh"></div></div>
+      <div><div class="muted" style="margin-bottom:6px">VL parts</div><div class="parts" id="pvl"></div></div>
+    </div>
+    <div class="heatwrap"><div id="heat"></div></div>
+    <div class="lead"><h2>Top combinations <button class="expbtn" id="explead" style="margin-left:8px">⤓ CSV</button></h2><div id="lead"></div></div>`;
+
+  function partList(container, parts, sel){
+    const c=right.querySelector(container); c.innerHTML="";
+    parts.forEach(p=>{
+      const row=document.createElement("label"); row.className="chkline";
+      row.innerHTML=`<input type="checkbox" ${sel.has(p.id)?"checked":""}> ${p.parent} <span class="muted">H3/L3 ${p.cdr3||""}</span>`;
+      row.querySelector("input").onchange=e=>{ e.target.checked?sel.add(p.id):sel.delete(p.id); draw(); };
+      c.appendChild(row);
+    });
+  }
+  let lastActive=[];
+  function draw(){
+    const vhs=LIB().vh_parts.filter(p=>selVH.has(p.id));
+    const vls=LIB().vl_parts.filter(p=>selVL.has(p.id));
+    // heatmap
+    let html=`<table class="heat"><tr><th></th>`;
+    vls.forEach(l=>html+=`<th title="${l.parent}">${l.parent.slice(0,4)}</th>`); html+=`</tr>`;
+    const active=[];
+    vhs.forEach(h=>{
+      html+=`<tr><th class="rowh" title="${h.parent}">${h.parent}</th>`;
+      vls.forEach(l=>{
+        const key=`${h.id}|${l.id}`; const m=LIB().pairings.find(x=>x.key===key);
+        const rep=LIB().reports[key]; const ok=passes(rep,m);
+        if(ok) active.push(m);
+        const col=ok?scoreColor(m.score):"#1b2836";
+        const txt=ok?m.score:"·";
+        html+=`<td><div class="cell ${m.native?"native":""}" data-k="${key}" style="background:${col};opacity:${ok?1:.35}">${txt}</div></td>`;
+      });
+      html+=`</tr>`;
+    });
+    html+=`</table>`;
+    right.querySelector("#heat").innerHTML=html;
+    right.querySelectorAll(".cell").forEach(c=>c.onclick=()=>openReport(c.dataset.k,"combine"));
+    // leaderboard
+    active.sort((a,b)=>b.score-a.score);
+    const lead=right.querySelector("#lead"); lead.innerHTML="";
+    active.slice(0,12).forEach((m,i)=>{
+      const row=document.createElement("div"); row.className="lrow";
+      row.innerHTML=`<span class="rank">${i+1}</span><span class="lname">${m.name}
+        ${m.native?'<span class="tag">native</span>':'<span class="tag">chimera</span>'}</span>
+        <span class="lscore" style="color:${scoreColor(m.score)}">${m.score}</span>`;
+      row.onclick=()=>openReport(m.key,"combine");
+      lead.appendChild(row);
+    });
+    if(!active.length) lead.innerHTML=`<div class="muted">No combinations pass the current filters.</div>`;
+    lastActive=active;
+  }
+  const left=filterPanel(draw);
+  layout.appendChild(left); layout.appendChild(right); main.appendChild(layout);
+  partList("#pvh",LIB().vh_parts,selVH); partList("#pvl",LIB().vl_parts,selVL); draw();
+  right.querySelector("#explead").onclick=()=>download("combinations_leaderboard.csv", batchToCsv(lastActive));
+}
+
+let pendingReportKey=null, currentReportKey=null, lastCustom=null;
+function openReport(key, from){ pendingReportKey=key; currentReportKey=key; lastCustom=null; lastReportView=from||currentView;
+  if(!suppressHash && key) history.replaceState(null,"","#report="+encodeURIComponent(key));
+  setView("report"); }
+// ---------- export (client-side CSV works offline; PDF via backend or print) ----------
+function download(filename, text, mime){
+  const blob=new Blob([text],{type:mime||"text/csv"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+}
+function csvEsc(v){ v=(v===null||v===undefined)?"":String(v); return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v; }
+function reportToCsv(r){
+  const L=[]; const row=a=>L.push(a.map(csvEsc).join(","));
+  row(["Sentinel developability report"]); row(["name",r.name]); row(["composite_score",r.composite_score]);
+  row(["reference_n",r.reference.n]);
+  r.chains.forEach(c=>row([`${c.chain}_cdr3`,c.cdrs.cdr3||"","germline_identity",c.germline_identity]));
+  row([]); row(["axis","value","unit","percentile","flag"]);
+  r.axes.forEach(a=>row([a.label,a.value,a.unit||"",a.percentile??"",a.flag]));
+  (r.structure_axes||[]).forEach(a=>row([a.label,a.value,a.unit||"","","structure"]));
+  row([]); row(["liability","residues","chain","imgt","region","severity","note"]);
+  r.liabilities.forEach(h=>row([h.kind,h.residues,h.chain,h.imgt,h.region,h.severity,h.note||""]));
+  return L.join("\n");
+}
+function batchToCsv(metas){
+  const keys=LIB().attributes.map(a=>a.key), labels={}; LIB().attributes.forEach(a=>labels[a.key]=a.label);
+  const L=[]; const row=a=>L.push(a.map(csvEsc).join(","));
+  row(["rank","name","composite_score","high_liabilities","red_flags","amber_flags"]
+      .concat(keys.map(k=>labels[k]+" (value)")).concat(keys.map(k=>labels[k]+" (flag)")));
+  metas.slice().sort((a,b)=>b.score-a.score).forEach((m,i)=>{
+    const rep=LIB().reports[m.key]; const amap={}; rep.axes.forEach(a=>amap[a.key]=a);
+    row([i+1,m.name,m.score,m.high_liabilities,m.flags.red,m.flags.amber]
+        .concat(keys.map(k=>amap[k]?amap[k].value:"")).concat(keys.map(k=>amap[k]?amap[k].flag:"")));
+  });
+  return L.join("\n");
+}
+function exportPdf(){ window.print(); }   // browser "Save as PDF" — works offline
+function getFixes(key){ return (LIB().fixes && LIB().fixes[key]) || null; }
+function getRedesign(key){ return (LIB().redesigns && LIB().redesigns[key]) || null; }
+function getDms(key){ return (LIB().dms && LIB().dms[key]) || null; }
+
+function dmsColor(d){
+  if(!d) return "var(--panel2)";
+  const m=Math.max(-8,Math.min(8,d))/8;
+  return m>0 ? `rgba(63,181,122,${0.18+0.62*m})` : `rgba(224,91,91,${0.18+0.62*(-m)})`;
+}
+function dmsHtml(dms){
+  if(!dms){ return `<details class="dms"><summary>Mutation map — deep mutational scan</summary>
+    <div class="muted" style="padding:10px">Precomputed for native clinical molecules. For pasted sequences,
+    <b>Connect backend</b> (top-right) to scan live.</div></details>`; }
+  const AA=dms.alphabet.split("");
+  let head=`<tr><th class="pos"></th>`+AA.map(a=>`<th title="${a}">${a}</th>`).join("")+`<th class="best">best</th></tr>`;
+  let rows="", lastGrp="";
+  dms.positions.forEach(p=>{
+    const grp=`${p.chain} ${p.region.toUpperCase()}`;
+    if(grp!==lastGrp){ rows+=`<tr class="grp"><td colspan="${AA.length+2}">${grp}</td></tr>`; lastGrp=grp; }
+    let cells="";
+    AA.forEach(a=>{
+      if(a===p.wt){ cells+=`<td class="wt" title="${p.wt}${p.imgt} (wild-type)">${a}</td>`; }
+      else { const d=p.deltas[a]||0;
+        cells+=`<td style="background:${dmsColor(d)}" title="${p.wt}${p.imgt}→${a} (${p.chain} ${p.region.toUpperCase()}): ${d>0?'+':''}${d}">${d?'':''}</td>`; }
+    });
+    const bestTxt = p.best_delta>0 ? `${p.wt}${p.imgt}${p.best_aa} +${p.best_delta}` : "—";
+    rows+=`<tr><td class="pos" title="${p.chain} ${p.imgt} ${p.region.toUpperCase()}, wild-type ${p.wt}">${p.chain.replace('VL-kappa','VL').replace('VL-lambda','VL')}:${p.imgt} <b>${p.wt}</b></td>${cells}<td class="best">${bestTxt}</td></tr>`;
+  });
+  return `<details class="dms" open><summary>Mutation map — deep mutational scan
+      <span class="muted" style="font-weight:400">· every substitution at every CDR position, scored</span></summary>
+    <div class="dmslegend"><span class="sw" style="background:rgba(224,91,91,.7)"></span>worsens
+      <span class="sw" style="background:var(--panel2)"></span>neutral
+      <span class="sw" style="background:rgba(63,181,122,.7)"></span>improves · outlined = wild-type</div>
+    <div class="dmswrap"><table class="dmst">${head}${rows}</table></div>
+    <div class="muted" style="margin-top:6px">Δ = change in composite score vs wild-type. Green cells in CDR3 improve the
+      developability score but may cost binding — treat CDR3 changes with care.</div></details>`;
+}
+
+function seqDiff(before, after){
+  if(!before || !after || before.length!==after.length) return (after||"");
+  let out="";
+  for(let i=0;i<after.length;i++){
+    out += before[i]===after[i] ? after[i] : `<span class="mutres" title="${before[i]}${i+1}${after[i]}">${after[i]}</span>`;
+  }
+  return out;
+}
+
+function redesignHtml(rd){
+  if(!rd){ return `<div class="panel" style="margin-top:16px"><h2>Redesign</h2>
+    <div class="muted">The one-click safe redesign is precomputed for native molecules. For chimeric pairings
+    or pasted sequences, <b>Connect backend</b> (top-right) to redesign live.</div></div>`; }
+  const up = rd.delta_score>=0;
+  const applied = rd.applied.map(m=>`<span class="mchip">${m.mutation.split("→").pop().trim()}</span>`).join(" ");
+  const skipped = (rd.skipped||[]).filter(s=>s.binding_risk==="high");
+  const vhDiff = rd.after.vh ? seqDiff(rd.before.vh, rd.after.vh) : "";
+  const vlDiff = rd.after.vl ? seqDiff(rd.before.vl, rd.after.vl) : "";
+  return `<div class="panel" style="margin-top:16px">
+    <h2>Redesign <span class="muted" style="text-transform:none">· strategy: ${rd.strategy} · applied &amp; re-scored together</span></h2>
+    <div class="rdhead">
+      <div class="rdscore">
+        <span class="rdb">${rd.before.score}</span><span class="rdarrow">→</span>
+        <span class="rda" style="color:${scoreColor(rd.after.score)}">${rd.after.score}</span>
+        <span class="delta" style="color:${up?'var(--green)':'var(--red)'}">Δ${up?'+':''}${rd.delta_score}</span>
+      </div>
+      <div class="muted">high-liab ${rd.before.high_liabilities} → ${rd.after.high_liabilities} ·
+        ${rd.applied.length} mutation${rd.applied.length===1?'':'s'} applied</div>
+    </div>
+    ${rd.applied.length?`<div style="margin:8px 0">${applied}</div>`:'<div class="muted">No safe fixes to apply — already clean.</div>'}
+    ${rd.cleared_liabilities.length?`<div class="fixmeta"><span class="ok">cleared:</span> ${rd.cleared_liabilities.join(", ")}</div>`:''}
+    ${rd.introduced_liabilities.length?`<div class="fixmeta"><span class="warn">introduced:</span> ${rd.introduced_liabilities.join(", ")}</div>`:''}
+    ${skipped.length?`<div class="fixmeta">left for manual review (binding-critical): ${skipped.map(s=>s.mutation.split("→").pop().trim()).join(", ")}</div>`:''}
+    ${vhDiff?`<div class="seqbox"><span class="seqlab">VH</span> <span class="seq">${vhDiff}</span></div>`:''}
+    ${vlDiff?`<div class="seqbox"><span class="seqlab">VL</span> <span class="seq">${vlDiff}</span></div>`:''}
+    ${rd.after_report?`<button class="viewrd" id="viewrd">View redesigned report →</button>`:''}
+    <div class="muted" style="margin-top:8px">Highlighted residues are the applied substitutions. CDR3 is deliberately preserved.</div>
+  </div>`;
+}
+
+async function renderReportView(main){
+  main.innerHTML="";
+  const bar=document.createElement("div"); bar.style.marginBottom="14px";
+  bar.innerHTML=`<button class="back">← Back</button>`;
+  bar.querySelector(".back").onclick=()=>setView(lastReportView);
+  main.appendChild(bar);
+
+  // custom sequence input (works with backend; static shows notice)
+  const custom=document.createElement("div"); custom.className="custom panel";
+  custom.innerHTML=`<div style="width:100%"><h2>Score your own Fv</h2></div>
+    <textarea id="cvh" placeholder="VH sequence (EVQL...)"></textarea>
+    <textarea id="cvl" placeholder="VL sequence (DIQM...)"></textarea>
+    <button id="crun">Analyze</button>
+    <span class="muted" id="cmsg"></span>`;
+  custom.querySelector("#crun").onclick=async()=>{
+    const vh=custom.querySelector("#cvh").value.trim(), vl=custom.querySelector("#cvl").value.trim();
+    custom.querySelector("#cmsg").textContent="scoring…";
+    const rep=await DataSource.analyze(vh,vl||null);
+    if(rep.error){ custom.querySelector("#cmsg").textContent=rep.error; return; }
+    custom.querySelector("#cmsg").textContent="";
+    currentReportKey=null; lastCustom={vh, vl:vl||null};
+    const fixes = DataSource.hasApi ? await DataSource.suggest(vh, vl||null) : null;
+    const rd = DataSource.hasApi ? await DataSource.redesign(vh, vl||null, "safe") : null;
+    const dms = DataSource.hasApi ? await DataSource.scan(vh, vl||null) : null;
+    drawReport(main, rep, fixes, rd, dms);
+  };
+  main.appendChild(custom);
+
+  const holder=document.createElement("div"); holder.id="rhold"; main.appendChild(holder);
+  if(pendingReportKey){
+    const rep=await DataSource.report(pendingReportKey);
+    let fixes=getFixes(pendingReportKey);
+    let rd=getRedesign(pendingReportKey);
+    let dms=getDms(pendingReportKey);
+    drawReport(main, rep, fixes, rd, dms);
+  }
+  else holder.innerHTML=`<div class="muted">Pick a molecule from the Library or a cell in the Combination explorer, or score your own above.</div>`;
+}
+
+function drawReport(main, r, fixes, redesign, dms){
+  if(radarChart){ radarChart.destroy(); radarChart=null; }
+  const holder=main.querySelector("#rhold");
+  const b=bandInfo(r.composite_score);
+  const chips=r.chains.map(c=>`<span class="pill pn">${c.chain} · ${(c.germline_identity*100).toFixed(0)}% germline · H3/L3 ${c.cdrs.cdr3||"–"}</span>`).join(" ");
+  const axesHtml=r.axes.map(a=>{
+    const v=a.value===null?`<span style="color:var(--na)">n/a</span>`:`${a.value}${a.unit?(" "+a.unit):""} · P${a.percentile??"–"}`;
+    return `<div class="axis"><span class="dot ${flagClass(a.flag)}"></span><span class="lab" title="${(a.detail||'').replace(/"/g,'')}">${a.label}</span><span class="val">${v}</span></div>`;
+  }).join("");
+  const sax=r.structure_axes||[];
+  const structHtml = sax.length?`<h2 style="margin-top:20px">TAP structure metrics <span class="muted" style="text-transform:none">· ${r.structure.source}</span></h2>`+
+    sax.map(a=>`<div class="axis"><span class="dot n"></span><span class="lab">${a.label}</span><span class="val">${a.value}</span></div>`).join(""):"";
+  const liab=[...r.liabilities].sort((x,y)=>({high:0,medium:1,low:2}[x.severity]-{high:0,medium:1,low:2}[y.severity]));
+  const liabRows=liab.map(h=>`<tr><td class="sev-${h.severity}">${h.severity}</td><td>${h.kind}</td><td>${h.residues}</td>
+     <td>${h.chain}:${h.imgt}</td><td>${h.region.startsWith("cdr")?`<span class="cdrtag">${h.region.toUpperCase()}</span>`:h.region}</td></tr>`).join("");
+
+  holder.innerHTML=`<div class="rwrap">
+    <div class="panel">
+      <h2>${r.name}</h2>
+      <div style="display:flex;align-items:center;gap:18px">
+        <div><div class="score" style="color:${scoreColor(r.composite_score)}">${r.composite_score}<small style="font-size:18px;color:var(--muted)">/100</small></div>
+          <div class="band ${b.c}">${b.t} risk</div></div>
+        <div style="flex:1">${chips}</div>
+      </div>
+      <div class="exprow noprint">
+        <button class="expbtn" id="expcsv">⤓ CSV</button>
+        <button class="expbtn" id="exppdf">⤓ PDF</button>
+      </div>
+      <div class="summary" style="margin-top:14px">${r.summary}</div>
+      <canvas id="radar" height="250" style="margin-top:16px"></canvas>
+    </div>
+    <div class="panel">
+      <h2>Developability axes (percentile vs clinical set)</h2>${axesHtml}${structHtml}
+      <h2 style="margin-top:20px">Sequence liabilities (${r.liability_summary.total})</h2>
+      <table class="liab"><thead><tr><th>Sev</th><th>Type</th><th>Res</th><th>Site</th><th>Region</th></tr></thead>
+      <tbody>${liabRows||'<tr><td colspan=5 class="muted">None.</td></tr>'}</tbody></table>
+    </div></div>
+    ${fixesHtml(fixes)}
+    ${redesignHtml(redesign)}
+    ${dmsHtml(dms)}`;
+
+  const ec=holder.querySelector("#expcsv"); if(ec) ec.onclick=()=>download(r.name+"_report.csv", reportToCsv(r));
+  const ep=holder.querySelector("#exppdf"); if(ep) ep.onclick=()=>exportPdf();
+
+  const vrd=holder.querySelector("#viewrd");
+  if(vrd && redesign && redesign.after_report){
+    vrd.onclick=()=>{ drawReport(main, redesign.after_report, null, null);
+      const h=main.querySelector("#rhold");
+      const banner=document.createElement("div"); banner.className="rdbanner";
+      banner.innerHTML=`Redesigned variant (${redesign.applied.length} mutations applied).
+        <button class="viewrd" id="backorig">← Back to original</button>`;
+      h.prepend(banner);
+      banner.querySelector("#backorig").onclick=()=>drawReport(main, r, fixes, redesign, dms);
+    };
+  }
+
+  const ax=r.axes.filter(a=>a.percentile!==null);
+  const cf=f=>({green:"#3fb57a",amber:"#e0a13c",red:"#e05b5b"}[f]||"#5b6b7a");
+  radarChart=new Chart(holder.querySelector("#radar"),{type:"radar",
+    data:{labels:ax.map(a=>a.label.replace(/ \(.*\)/,"")),datasets:[{
+      data:ax.map(a=>(a.key==="fv_net_charge"||a.key==="fv_pi")?2*Math.abs(a.percentile-50):a.percentile),
+      fill:true,backgroundColor:"rgba(90,169,230,.18)",borderColor:"#5aa9e6",borderWidth:2,
+      pointBackgroundColor:ax.map(a=>cf(a.flag)),pointRadius:5}]},
+    options:{scales:{r:{min:0,max:100,angleLines:{color:"#26374a"},grid:{color:"#26374a"},
+      pointLabels:{color:"#8aa0b4",font:{size:10}},ticks:{display:false}}},plugins:{legend:{display:false}}}});
+}
+
+// ---------- routing / boot ----------
+function applyHash(){
+  const h=decodeURIComponent(location.hash.slice(1)||"");
+  suppressHash=true;
+  try{
+    if(h.startsWith("report=")){ const key=h.slice(7);
+      if(LIB().reports[key]){ openReport(key,"library"); return true; } }
+    if(["about","library","combine","validation","report"].includes(h)){ setView(h); return true; }
+  } finally { suppressHash=false; }
+  return false;
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+window.addEventListener("hashchange",()=>{ if(!suppressHash) applyHash(); });
+(async()=>{ await DataSource.init(); if(!applyHash()) setView("library"); })();
+</script>
+</body>
+</html>
