@@ -1,4 +1,7 @@
-antpack>=0.3.8
+antpack==0.3.8.6.1  # PINNED: last open-source (GPL) release with a Linux wheel, no key needed.
+                    # v0.3.9+ requires a free license key AND is noncommercial-academic
+                    # only — that would break the Render deploy (crashes on first numbering)
+                    # and restrict use. Do not loosen this pin without a licensing plan.
 # Numbering + CDR/framework labelling (pure Python, no HMMER). VH/VL/VHH.
 # The sequence-only scoring pipeline uses only antpack + the standard library.
 
