@@ -4,7 +4,11 @@ antpack>=0.3.8
 
 # Structure layer (TAP patch metrics from a supplied PDB/mmCIF Fv model):
 biopython>=1.83     # PDB/mmCIF parsing + Shrake-Rupley SASA (installed with antpack)
-freesasa>=2.2       # optional independent SASA engine / cross-check
+# freesasa>=2.2     # OPTIONAL independent SASA cross-check. Left out of the default
+#                   # install: it's a C extension with no prebuilt wheel, so it needs
+#                   # a compiler (fails on slim Docker images / Render). Biopython's
+#                   # Shrake-Rupley is the primary SASA engine. To enable the cross-check
+#                   # locally where a build toolchain exists: pip install freesasa
 
 # Export (CSV is stdlib-only; PDF needs reportlab):
 reportlab>=4.0      # one-page PDF report export (CLI --pdf, API /api/export/pdf)
