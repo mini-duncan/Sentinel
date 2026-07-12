@@ -51,3 +51,7 @@ TheraSAbDab*.csv
 # One-time migration helpers — not part of the project, never commit
 migrate-to-sentinel.sh
 TRANSITION.md
+
+# Assembled validation source data (regenerate from Jain 2017 + TheraSAbDab)
+jain2017.csv
+Jain2017*.csv

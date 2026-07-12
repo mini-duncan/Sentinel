@@ -1,0 +1,229 @@
+{
+  "source": "jain2017.csv",
+  "n": 136,
+  "axes": [
+    {
+      "key": "cdr_hydrophobicity",
+      "label": "CDR hydrophobicity"
+    },
+    {
+      "key": "cdr_aromatic_frac",
+      "label": "CDR aromatic content"
+    },
+    {
+      "key": "charge_asymmetry",
+      "label": "VH/VL charge asymmetry (viscosity risk)"
+    },
+    {
+      "key": "cdr3_length_h",
+      "label": "CDR-H3 length"
+    },
+    {
+      "key": "total_cdr_length",
+      "label": "total CDR length"
+    },
+    {
+      "key": "fv_net_charge",
+      "label": "Fv net charge"
+    },
+    {
+      "key": "fv_pi",
+      "label": "Fv pI"
+    }
+  ],
+  "assays": [
+    "HIC",
+    "AC-SINS",
+    "PSR",
+    "Tm",
+    "SGAC-SINS",
+    "SMAC",
+    "CIC",
+    "CSI-BLI",
+    "BVP",
+    "ELISA",
+    "AccStab",
+    "HEK-Titer"
+  ],
+  "matrix": {
+    "cdr_hydrophobicity": {
+      "HIC": 0.375,
+      "AC-SINS": -0.034,
+      "PSR": -0.073,
+      "Tm": 0.086,
+      "SGAC-SINS": -0.229,
+      "SMAC": 0.31,
+      "CIC": 0.017,
+      "CSI-BLI": -0.018,
+      "BVP": -0.002,
+      "ELISA": -0.109,
+      "AccStab": -0.103,
+      "HEK-Titer": 0.073
+    },
+    "cdr_aromatic_frac": {
+      "HIC": 0.272,
+      "AC-SINS": 0.118,
+      "PSR": 0.062,
+      "Tm": 0.062,
+      "SGAC-SINS": -0.215,
+      "SMAC": 0.215,
+      "CIC": 0.222,
+      "CSI-BLI": 0.057,
+      "BVP": -0.136,
+      "ELISA": -0.126,
+      "AccStab": -0.074,
+      "HEK-Titer": -0.016
+    },
+    "charge_asymmetry": {
+      "HIC": -0.122,
+      "AC-SINS": 0.114,
+      "PSR": 0.233,
+      "Tm": 0.072,
+      "SGAC-SINS": 0.057,
+      "SMAC": -0.169,
+      "CIC": -0.021,
+      "CSI-BLI": 0.01,
+      "BVP": 0.096,
+      "ELISA": 0.17,
+      "AccStab": 0.03,
+      "HEK-Titer": -0.081
+    },
+    "cdr3_length_h": {
+      "HIC": 0.254,
+      "AC-SINS": 0.022,
+      "PSR": -0.176,
+      "Tm": -0.012,
+      "SGAC-SINS": -0.072,
+      "SMAC": 0.324,
+      "CIC": 0.066,
+      "CSI-BLI": -0.022,
+      "BVP": 0.055,
+      "ELISA": -0.015,
+      "AccStab": -0.035,
+      "HEK-Titer": 0.095
+    },
+    "total_cdr_length": {
+      "HIC": 0.265,
+      "AC-SINS": -0.059,
+      "PSR": -0.104,
+      "Tm": 0.029,
+      "SGAC-SINS": -0.03,
+      "SMAC": 0.306,
+      "CIC": 0.048,
+      "CSI-BLI": -0.021,
+      "BVP": 0.103,
+      "ELISA": 0.049,
+      "AccStab": 0.086,
+      "HEK-Titer": -0.0
+    },
+    "fv_net_charge": {
+      "HIC": -0.292,
+      "AC-SINS": 0.325,
+      "PSR": 0.38,
+      "Tm": 0.09,
+      "SGAC-SINS": 0.07,
+      "SMAC": -0.273,
+      "CIC": 0.296,
+      "CSI-BLI": 0.299,
+      "BVP": 0.26,
+      "ELISA": 0.285,
+      "AccStab": -0.03,
+      "HEK-Titer": -0.078
+    },
+    "fv_pi": {
+      "HIC": null,
+      "AC-SINS": null,
+      "PSR": null,
+      "Tm": null,
+      "SGAC-SINS": null,
+      "SMAC": null,
+      "CIC": null,
+      "CSI-BLI": null,
+      "BVP": null,
+      "ELISA": null,
+      "AccStab": null,
+      "HEK-Titer": null
+    }
+  },
+  "best_per_assay": {
+    "HIC": {
+      "axis": "cdr_hydrophobicity",
+      "spearman": 0.375
+    },
+    "AC-SINS": {
+      "axis": "fv_net_charge",
+      "spearman": 0.325
+    },
+    "PSR": {
+      "axis": "fv_net_charge",
+      "spearman": 0.38
+    },
+    "Tm": {
+      "axis": "fv_net_charge",
+      "spearman": 0.09
+    },
+    "SGAC-SINS": {
+      "axis": "cdr_hydrophobicity",
+      "spearman": -0.229
+    },
+    "SMAC": {
+      "axis": "cdr3_length_h",
+      "spearman": 0.324
+    },
+    "CIC": {
+      "axis": "fv_net_charge",
+      "spearman": 0.296
+    },
+    "CSI-BLI": {
+      "axis": "fv_net_charge",
+      "spearman": 0.299
+    },
+    "BVP": {
+      "axis": "fv_net_charge",
+      "spearman": 0.26
+    },
+    "ELISA": {
+      "axis": "fv_net_charge",
+      "spearman": 0.285
+    },
+    "AccStab": {
+      "axis": "cdr_hydrophobicity",
+      "spearman": -0.103
+    },
+    "HEK-Titer": {
+      "axis": "cdr3_length_h",
+      "spearman": 0.095
+    }
+  },
+  "expected": {
+    "cdr_hydrophobicity": [
+      "HIC",
+      "hydrophobic",
+      "retention"
+    ],
+    "cdr_aromatic_frac": [
+      "PSR",
+      "poly",
+      "BVP",
+      "nonspecific",
+      "polyreactivity"
+    ],
+    "charge_asymmetry": [
+      "viscosity",
+      "AC-SINS",
+      "ACSINS",
+      "self",
+      "CSI",
+      "clone"
+    ],
+    "fv_net_charge": [
+      "CIC",
+      "charge",
+      "ELISA"
+    ],
+    "fv_pi": [
+      "pI",
+      "isoelectric"
+    ]
+  }
+}

@@ -93,6 +93,14 @@ def build():
         rd.pop("before_report", None)   # UI already holds the native report
         redesigns[key] = rd
 
+    # Embed a validation run if one exists. `python -m sentinel.validation` writes
+    # webapp/validation.json; the Validation page reads it from LIB().validation.
+    validation = None
+    val_path = os.path.join(HERE, "validation.json")
+    if os.path.exists(val_path):
+        with open(val_path) as fh:
+            validation = json.load(fh)
+
     data = {
         "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "reference_n": ref.n,
@@ -104,6 +112,7 @@ def build():
         "fixes": fixes,
         "redesigns": redesigns,
         "attributes": attributes,
+        "validation": validation,
     }
 
     out_json = os.path.join(HERE, "library.json")
